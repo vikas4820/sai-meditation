@@ -11,6 +11,8 @@ def load():
     geo = geonamescache.GeonamesCache()
     countries = geo.get_countries()
     for city in sorted(geo.get_cities().values(), key=lambda c: -c['population']):
+        if not city["timezone"]:
+            continue
         country = countries[city['countrycode']]['name']
         name = city['name'] + ', ' + country
         lat, lon = city['latitude'], city['longitude']
