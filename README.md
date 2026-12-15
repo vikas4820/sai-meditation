@@ -6,7 +6,7 @@ A local prototype with a South Indian SVG chart, planetary table, selectable sam
 
 ## Run locally
 
-Use Node.js 22 or newer and npm. Tested with Node.js 24 on macOS.
+Use Node.js 24 and npm. Tested with Node.js 24 on macOS.
 
 ```sh
 git clone https://github.com/vikas4820/sai-meditation.git
@@ -18,9 +18,15 @@ npm start
 
 Open http://127.0.0.1:5051. No API keys or external services are required after installation.
 
+## Deploy on Vercel
+
+[Import the GitHub repository into Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fvikas4820%2Fsai-meditation). Select the repository root and Express preset. Leave build and output overrides disabled. No environment variables are needed. Click **Deploy**.
+
+Vercel serves `public/` and runs both API routes in one Node.js function. The native Swiss Ephemeris binding needs its Linux binary in the deployment. After deployment, open the production URL and confirm that the Mumbai chart shows Scorpio rising and Rohini for the Moon. Search for a second city and generate another chart to check both endpoints.
+
 ## Architecture
 
-- The HTML, CSS and vanilla JavaScript in `static/` call the Node.js and Express API in `server.js`. The diagram and table use the same response.
+- The HTML, CSS and vanilla JavaScript in `public/` call the Node.js and Express API in `server.js`. The diagram and table use the same response.
 - `places.js` searches city names by prefix using [GeoNames](https://www.geonames.org/) data from `cities.json`, a population-sorted subset exported from geonamescache 2.0.0 with empty timezones excluded (GeoNames attribution under CC BY 4.0). Suggestions include a stable ID, coordinates and IANA zone. Mumbai uses the city coordinates supplied in the task.
 - `chart.js` uses the Temporal polyfill and Node’s IANA timezone rules for the birth date, including historical offsets and DST where available. A local time comparison rejects skipped times. A repeated hour uses its first occurrence. Unknown time defaults to local noon.
 - Swiss Ephemeris via the native `sweph` binding provides sidereal angles, longitudes and speeds in one library. The built-in Moshier ephemeris works offline without separate data files. Lahiri matches the requested reference convention. Rahu is the mean ascending lunar node and Ketu is opposite. Negative longitude speed marks retrograde motion. Each whole house starts at 0° of its sign. The MC is calculated independently. Nakshatras divide the sidereal circle into 27 equal sectors starting at Ashwini.
@@ -53,7 +59,7 @@ The project uses the final release of `sweph` (2.10.4) for Swiss Ephemeris 2 com
 
 ## Scope and limitations
 
-Implemented the input, calculation, API, responsive chart, ingredient stub and tests. Deliberately skipped persistence, shareable IDs and hosted deployment to prioritize calculation checks and the local end-to-end flow.
+Implemented the input, calculation, API, responsive chart, ingredient stub and tests. Deliberately skipped persistence and shareable IDs to prioritize calculation checks and the local end-to-end flow.
 
 This prototype does not promise production-grade astrological accuracy. The two main limitations are
 

@@ -1,0 +1,4 @@
+.venv/
+__pycache__/
+walkthrough.mp4
+chart.test.js
