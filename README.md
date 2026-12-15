@@ -6,27 +6,25 @@ A local prototype with a South Indian SVG chart, planetary table, selectable sam
 
 ## Run locally
 
-Tested with Python 3.9.6 on macOS. Use Python 3.9+ with an IANA timezone database (install the Python package tzdata if your system lacks one).
+Use Node.js 22 or newer and npm. Tested with Node.js 24 on macOS.
 
 ```sh
 git clone https://github.com/vikas4820/sai-meditation.git
 cd sai-meditation
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest -v
-python -m flask run --port 5051
+npm ci
+npm test
+npm start
 ```
 
 Open http://127.0.0.1:5051. No API keys or external services are required after installation.
 
 ## Architecture
 
-- The HTML, CSS and vanilla JavaScript in `static/` call Flask in `app.py`. The diagram and table use the same response.
-- `places.py` searches city names by prefix using [GeoNames](https://www.geonames.org/) data via geonamescache (GeoNames attribution under CC BY 4.0). Suggestions include a stable ID, coordinates and IANA zone. Mumbai uses the city coordinates supplied in the task.
-- `chart.py` uses Python zoneinfo rules for the birth date, including historical offsets and DST where available. A UTC round trip rejects skipped times. A repeated hour uses its first occurrence. Unknown time defaults to local noon.
-- Swiss Ephemeris via pyswisseph provides sidereal angles, longitudes and speeds in one library. The built-in Moshier ephemeris works offline without separate data files. Lahiri matches the requested reference convention. Rahu is the mean ascending lunar node and Ketu is opposite. Negative longitude speed marks retrograde motion. Each whole house starts at 0° of its sign. The MC is calculated independently. Nakshatras divide the sidereal circle into 27 equal sectors starting at Ashwini.
-- `ingredients.json` maps planet names to illustrative text. Restart Flask after editing. For 100+ rules, use versioned records with planet, house and sign predicates, priority and text. Validate on load, index by planet, resolve ties by stable rule ID and test conflicting and missing matches. Return the resulting map through the existing API.
+- The HTML, CSS and vanilla JavaScript in `static/` call the Node.js and Express API in `server.js`. The diagram and table use the same response.
+- `places.js` searches city names by prefix using [GeoNames](https://www.geonames.org/) data from `cities.json`, a population-sorted subset exported from geonamescache 2.0.0 with empty timezones excluded (GeoNames attribution under CC BY 4.0). Suggestions include a stable ID, coordinates and IANA zone. Mumbai uses the city coordinates supplied in the task.
+- `chart.js` uses the Temporal polyfill and Node’s IANA timezone rules for the birth date, including historical offsets and DST where available. A local time comparison rejects skipped times. A repeated hour uses its first occurrence. Unknown time defaults to local noon.
+- Swiss Ephemeris via the native `sweph` binding provides sidereal angles, longitudes and speeds in one library. The built-in Moshier ephemeris works offline without separate data files. Lahiri matches the requested reference convention. Rahu is the mean ascending lunar node and Ketu is opposite. Negative longitude speed marks retrograde motion. Each whole house starts at 0° of its sign. The MC is calculated independently. Nakshatras divide the sidereal circle into 27 equal sectors starting at Ashwini.
+- `ingredients.json` maps planet names to illustrative text. Restart Node.js after editing. For 100+ rules, use versioned records with planet, house and sign predicates, priority and text. Validate on load, index by planet, resolve ties by stable rule ID and test conflicting and missing matches. Return the resulting map through the existing API.
 
 ## API
 
@@ -50,6 +48,8 @@ Place accepts a suggestion ID as a string or an unambiguous city name. Dates run
 | Moon | Taurus 21.31° · Rohini | 7 |
 
 The brief’s estimated Leo Sun and Cancer Moon disagree with Swiss Ephemeris at this instant. The regression tests use the library output with a 0.01° tolerance. They do not establish independent astronomical accuracy.
+
+The project uses the final release of `sweph` (2.10.4) for Swiss Ephemeris 2 compatibility. npm marks it deprecated. A future migration to Swiss Ephemeris 3 should repeat the reference checks.
 
 ## Scope and limitations
 
